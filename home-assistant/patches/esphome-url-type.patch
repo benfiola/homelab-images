@@ -1,16 +1,16 @@
 diff --git a/homeassistant/components/esphome/assist_satellite.py b/homeassistant/components/esphome/assist_satellite.py
-index 03f1c56..0171275 100644
+index 1bb6e2018a..b8aa560909 100644
 --- a/homeassistant/components/esphome/assist_satellite.py
 +++ b/homeassistant/components/esphome/assist_satellite.py
-@@ -37,7 +37,6 @@ from homeassistant.components.intent import (
-     TimerInfo,
-     async_register_timer_handler,
+@@ -36,7 +36,6 @@ from homeassistant.components.assist_pipeline import (
+     async_get_pipeline,
  )
+ from homeassistant.components.http import StaticPathConfig
 -from homeassistant.components.media_player import async_process_play_media_url
+ from homeassistant.components.tts import TextToSpeechCommonOption
  from homeassistant.const import Platform
  from homeassistant.core import HomeAssistant, callback
- from homeassistant.helpers import entity_registry as er
-@@ -56,6 +55,7 @@ from .entity import EsphomeAssistEntity, convert_api_error_ha_error
+@@ -57,6 +56,7 @@ from .entity import EsphomeAssistEntity, convert_api_error_ha_error
  from .entry_data import ESPHomeConfigEntry
  from .enum_mapper import EsphomeEnumMapper
  from .ffmpeg_proxy import async_create_proxy_url
@@ -18,7 +18,7 @@ index 03f1c56..0171275 100644
  from .wav_parser import stream_wav
  
  PARALLEL_UPDATES = 0
-@@ -400,7 +400,9 @@ class EsphomeAssistSatellite(
+@@ -449,7 +449,9 @@ class EsphomeAssistSatellite(
              assert event.data is not None
              if tts_output := event.data["tts_output"]:
                  path = tts_output["url"]
@@ -29,7 +29,7 @@ index 03f1c56..0171275 100644
                  data_to_send = {"url": url}
  
                  assert self._entry_data.device_info is not None
-@@ -437,7 +439,9 @@ class EsphomeAssistSatellite(
+@@ -486,7 +488,9 @@ class EsphomeAssistSatellite(
              assert event.data is not None
              if tts_output := event.data.get("tts_output"):
                  path = tts_output["url"]
@@ -40,7 +40,7 @@ index 03f1c56..0171275 100644
                  data_to_send = {"url": url}
          elif event_type == VoiceAssistantEventType.VOICE_ASSISTANT_RUN_END:
              if self._tts_streaming_task is None:
-@@ -508,13 +512,17 @@ class EsphomeAssistSatellite(
+@@ -557,13 +561,17 @@ class EsphomeAssistSatellite(
                  )
  
                  if not is_media_tts:
@@ -63,10 +63,10 @@ index 03f1c56..0171275 100644
  
          await self.cli.send_voice_assistant_announcement_await_response(
 diff --git a/homeassistant/components/esphome/config_flow.py b/homeassistant/components/esphome/config_flow.py
-index d32ca29..65e279a 100644
+index daee328160..941164884d 100644
 --- a/homeassistant/components/esphome/config_flow.py
 +++ b/homeassistant/components/esphome/config_flow.py
-@@ -60,11 +60,16 @@ from .const import (
+@@ -59,11 +59,16 @@ from .const import (
      CONF_DEVICE_NAME,
      CONF_NOISE_PSK,
      CONF_SUBSCRIBE_LOGS,
@@ -83,7 +83,7 @@ index d32ca29..65e279a 100644
  )
  from .dashboard import async_get_or_create_dashboard_manager, async_set_dashboard_info
  from .encryption_key_storage import async_get_encryption_key_storage
-@@ -1029,6 +1034,16 @@ class OptionsFlowHandler(OptionsFlowWithReload):
+@@ -1034,6 +1039,16 @@ class OptionsFlowHandler(OptionsFlowWithReload):
                  CONF_SUBSCRIBE_LOGS,
                  default=options.get(CONF_SUBSCRIBE_LOGS, False),
              ): bool,
@@ -101,7 +101,7 @@ index d32ca29..65e279a 100644
          if _entry_has_bluetooth_scanner(self.config_entry):
              schema[
 diff --git a/homeassistant/components/esphome/const.py b/homeassistant/components/esphome/const.py
-index a7c3ebf..1a7a61b 100644
+index 313e576dd2..5ba29477b2 100644
 --- a/homeassistant/components/esphome/const.py
 +++ b/homeassistant/components/esphome/const.py
 @@ -21,12 +21,17 @@ ESPHOME_DATA: HassKey[DomainData] = HassKey(DOMAIN)
@@ -123,10 +123,10 @@ index a7c3ebf..1a7a61b 100644
  DEFAULT_BLUETOOTH_SCANNING_MODE = BluetoothScanningMode.AUTO.value
  
 diff --git a/homeassistant/components/esphome/media_player.py b/homeassistant/components/esphome/media_player.py
-index a972de8..62b1469 100644
+index f3aaaaf88b..a9fffde306 100644
 --- a/homeassistant/components/esphome/media_player.py
 +++ b/homeassistant/components/esphome/media_player.py
-@@ -29,7 +29,6 @@ from homeassistant.components.media_player import (
+@@ -27,7 +27,6 @@ from homeassistant.components.media_player import (
      MediaPlayerState,
      MediaType,
      RepeatMode,
@@ -134,7 +134,7 @@ index a972de8..62b1469 100644
  )
  from homeassistant.core import callback
  from homeassistant.exceptions import ServiceValidationError
-@@ -44,6 +43,7 @@ from .entity import (
+@@ -42,6 +41,7 @@ from .entity import (
  )
  from .enum_mapper import EsphomeEnumMapper
  from .ffmpeg_proxy import async_create_proxy_url
@@ -142,7 +142,7 @@ index a972de8..62b1469 100644
  
  PARALLEL_UPDATES = 0
  
-@@ -159,7 +159,9 @@ class EsphomeMediaPlayer(
+@@ -157,7 +157,9 @@ class EsphomeMediaPlayer(
              )
              media_id = sourced_media.url
  
@@ -150,9 +150,9 @@ index a972de8..62b1469 100644
 +        media_id = async_process_device_media_url(
 +            self.hass, self._entry_data.entry_id, media_id
 +        )
-         announcement = kwargs.get(ATTR_MEDIA_ANNOUNCE)
-         bypass_proxy = kwargs.get(ATTR_MEDIA_EXTRA, {}).get(ATTR_BYPASS_PROXY)
-         supported_formats = self._entry_data.media_player_formats.get(self)
+         announcement = kwargs.get(MediaPlayerServiceArgument.ANNOUNCE)
+         bypass_proxy = kwargs.get(MediaPlayerServiceArgument.EXTRA, {}).get(
+             ATTR_BYPASS_PROXY
 @@ -252,7 +254,9 @@ class EsphomeMediaPlayer(
          )
  
@@ -165,10 +165,10 @@ index a972de8..62b1469 100644
      @override
      async def async_browse_media(
 diff --git a/homeassistant/components/esphome/strings.json b/homeassistant/components/esphome/strings.json
-index e88f9c9..d701e5c 100644
+index 4eaefb1b2b..9fba10a09c 100644
 --- a/homeassistant/components/esphome/strings.json
 +++ b/homeassistant/components/esphome/strings.json
-@@ -214,17 +214,26 @@
+@@ -219,17 +219,26 @@
          "data": {
            "allow_service_calls": "Allow the device to perform Home Assistant actions.",
            "bluetooth_scanning_mode": "Bluetooth scanning mode",
@@ -199,7 +199,7 @@ index e88f9c9..d701e5c 100644
          "active": "Active (uses more device battery, fastest updates)",
 diff --git a/homeassistant/components/esphome/url.py b/homeassistant/components/esphome/url.py
 new file mode 100644
-index 0000000..77bbbce
+index 0000000000..77bbbce314
 --- /dev/null
 +++ b/homeassistant/components/esphome/url.py
 @@ -0,0 +1,21 @@
