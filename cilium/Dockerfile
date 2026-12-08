@@ -19,8 +19,14 @@ RUN git clone --depth 1 --branch "${CILIUM_VERSION}" https://github.com/cilium/c
 
 WORKDIR /go/src/github.com/cilium/cilium
 
-COPY patches /tmp/patches
-RUN for p in /tmp/patches/*.patch; do git apply -v "$p"; done
+COPY patches/ /tmp/patches/
+
+RUN <<'EOF'
+set -e
+apt-get update
+apt-get install -y --no-install-recommends patch
+for p in /tmp/patches/*.patch; do patch -p1 -d /go/src/github.com/cilium/cilium < "$p"; done
+EOF
 
 RUN --mount=type=cache,target=/root/.cache \
     --mount=type=cache,target=/go/pkg \

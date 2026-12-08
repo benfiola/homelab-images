@@ -44,5 +44,16 @@ RUN <<'EOF'
 rm -rf /openvino-model/
 EOF
 
+COPY patches/ /tmp/patches/
+
+RUN <<'EOF'
+set -e
+apt-get update
+apt-get install -y --no-install-recommends patch
+for p in /tmp/patches/*.patch; do patch -p1 -d /opt/frigate < "$p"; done
+apt-get purge -y patch
+rm -rf /var/lib/apt/lists/* /tmp/patches
+EOF
+
 COPY --from=model-prep /models/yolov9-${MODEL_SIZE}-${IMG_SIZE}.onnx /models/yolov9-${MODEL_SIZE}-${IMG_SIZE}.onnx
 COPY --from=model-prep /models/coco.txt /models/coco.txt

@@ -18,13 +18,18 @@ ARG TARGETARCH
 COPY --from=addons /addons /addons
 COPY rootfs/ /
 
-COPY patches/ /patches/
-COPY patch-*.sh /
+COPY patches/ /tmp/patches/
 
-RUN <<EOF
+RUN <<'EOF'
 set -e
-for script in /patch-*.sh; do "$script"; done
-rm -r /patch-*.sh /patches
+apk add --no-cache patch jq
+for p in /tmp/patches/*.patch; do patch -p1 -d /usr/src/homeassistant < "$p"; done
+# the image ships generated translations, so patching strings.json alone isn't enough
+TRANSLATIONS=/usr/src/homeassistant/homeassistant/components/esphome/translations/en.json
+jq -s '.[0] * .[1]' "${TRANSLATIONS}" /tmp/patches/esphome-url-type-translations.json > /tmp/en.json
+mv /tmp/en.json "${TRANSLATIONS}"
+apk del patch jq
+rm -rf /tmp/patches
 EOF
 
 COPY install-addon-requirements.py /install.py
