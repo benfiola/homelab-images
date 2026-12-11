@@ -121,6 +121,7 @@ func (r *BucketSyncPolicyReconciler) Reconcile(pctx context.Context, request con
 
 	if policy.DeletionTimestamp != nil {
 		metricPolicyConsecutiveFailures.DeleteLabelValues(policy.Name)
+		metricPolicyLastSuccessTimestamp.DeleteLabelValues(policy.Name)
 		controllerutil.RemoveFinalizer(policy, Finalizer)
 		err = r.Update(ctx, policy)
 		if err != nil {

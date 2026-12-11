@@ -378,12 +378,13 @@ func (r *BucketSyncReconciler) recordFinished(sync *api.BucketSync) {
 			consecutive.Inc()
 		} else {
 			consecutive.Set(0)
+			metricPolicyLastSuccessTimestamp.WithLabelValues(policy).SetToCurrentTime()
 		}
 	}
 
 	if sync.Status.StartTime != nil && sync.Status.FinishTime != nil {
 		duration := sync.Status.FinishTime.Sub(sync.Status.StartTime.Time)
-		metricSyncDuration.WithLabelValues(result).Observe(duration.Seconds())
+		metricSyncDuration.WithLabelValues(result, policy).Observe(duration.Seconds())
 	}
 }
 

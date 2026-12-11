@@ -377,8 +377,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(bucket_sync_sync_duration_seconds_bucket{namespace=\"$namespace\", pod=~\"$pod\"}[$__rate_interval])))",
-          "legendFormat": "p50",
+          "expr": "histogram_quantile(0.5, sum by (policy, le) (rate(bucket_sync_sync_duration_seconds_bucket{namespace=\"$namespace\", pod=~\"$pod\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{policy}}",
           "refId": "A"
         },
         {
@@ -386,12 +386,12 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bucket_sync_sync_duration_seconds_bucket{namespace=\"$namespace\", pod=~\"$pod\"}[$__rate_interval])))",
-          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (policy, le) (rate(bucket_sync_sync_duration_seconds_bucket{namespace=\"$namespace\", pod=~\"$pod\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{policy}}",
           "refId": "B"
         }
       ],
-      "title": "Sync duration",
+      "title": "Sync duration by policy",
       "type": "timeseries"
     },
     {
@@ -543,12 +543,57 @@
       "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "time() - max by (policy) (bucket_sync_policy_last_success_timestamp_seconds{namespace=\"$namespace\", pod=~\"$pod\"})",
+          "legendFormat": "{{policy}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Time since last successful sync",
+      "type": "timeseries"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 30
       },
       "id": 13,
       "panels": [],
@@ -574,7 +619,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 31
       },
       "id": 14,
       "options": {
@@ -619,7 +664,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 31
       },
       "id": 15,
       "options": {
@@ -664,7 +709,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 23
+        "y": 31
       },
       "id": 16,
       "options": {
@@ -696,7 +741,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 39
       },
       "id": 17,
       "panels": [],
@@ -722,7 +767,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 32
+        "y": 40
       },
       "id": 18,
       "options": {
@@ -767,7 +812,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 32
+        "y": 40
       },
       "id": 19,
       "options": {
@@ -812,7 +857,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 32
+        "y": 40
       },
       "id": 20,
       "options": {

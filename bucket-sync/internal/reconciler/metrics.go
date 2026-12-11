@@ -26,9 +26,14 @@ var (
 
 	metricSyncDuration = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 		Name:    "bucket_sync_sync_duration_seconds",
-		Help:    "Time between a bucket sync starting and finishing, by result.",
+		Help:    "Time between a bucket sync starting and finishing, by result and policy (empty if created without one).",
 		Buckets: []float64{15, 30, 60, 120, 300, 600, 1800, 3600},
-	}, []string{"result"})
+	}, []string{"result", "policy"})
+
+	metricPolicyLastSuccessTimestamp = prometheus.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "bucket_sync_policy_last_success_timestamp_seconds",
+		Help: "Unix timestamp of the last successful sync for a policy. Absent until a sync succeeds after the controller starts.",
+	}, []string{"policy"})
 
 	metricLockWaits = prometheus.NewCounter(prometheus.CounterOpts{
 		Name: "bucket_sync_lock_waits_total",
@@ -51,6 +56,7 @@ func init() {
 		metricSyncsCompleted,
 		metricSyncDuration,
 		metricPolicyConsecutiveFailures,
+		metricPolicyLastSuccessTimestamp,
 		metricLockWaits,
 		metricStaleLocksDeleted,
 		metricPolicySyncsTriggered,
