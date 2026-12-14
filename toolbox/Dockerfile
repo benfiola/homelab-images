@@ -1,9 +1,11 @@
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
+
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 ARG TARGETARCH
 
 RUN <<EOF
-apt-get update
-apt-get install -y ca-certificates curl libarchive-tools rsync vim
-rm -rf /var/lib/apt/lists/*
+apk add --no-cache bash ca-certificates curl iproute2 jq libarchive-tools mailcap rsync tzdata
 EOF
+
+COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/rclone
