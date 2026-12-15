@@ -17,6 +17,7 @@ Each top-level directory with a `Dockerfile` is a component, published as `ghcr.
 | [mdns-reflector](mdns-reflector/README.md)                 | Reflects mDNS between networks                             |
 | [music-assistant](music-assistant/README.md)               | music-assistant with a stream base URL override            |
 | [pvc-restore](pvc-restore/README.md)                       | Controller restoring PVCs from volsync backups             |
+| [runner](runner/README.md)                                 | Base image for the Forgejo CI runner                       |
 | [toolbox](toolbox/README.md)                               | Debugging toolbox image                                    |
 | frigate, wyoming-whisper                                   | Upstream images with local modifications (see Dockerfiles) |
 
