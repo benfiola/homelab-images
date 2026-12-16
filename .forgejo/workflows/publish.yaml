@@ -14,6 +14,9 @@ on:
         type: boolean
         default: false
 
+env:
+  DOCKERHUB_USERNAME: benfiola
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -76,7 +79,13 @@ jobs:
 #         uses: https://github.com/docker/setup-qemu-action@v4
 #       - name: setup buildx
 #         uses: https://github.com/docker/setup-buildx-action@v4
-#       - name: login to registry
+#       - name: login to docker registry
+#         uses: https://github.com/docker/login-action@v4
+#         with:
+#           registry: docker.io
+#           username: ${{env.DOCKERHUB_USERNAME}}
+#           password: ${{secrets.PUBLISH_DOCKERHUB_TOKEN}}
+#       - name: login to forgejo registry
 #         uses: https://github.com/docker/login-action@v4
 #         with:
 #           registry: git.fiola.dev
