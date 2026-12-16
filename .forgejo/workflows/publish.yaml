@@ -1,0 +1,86 @@
+name: publish
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "Comma-separated components to release even without changes"
+        required: false
+        type: string
+      all:
+        description: "Release every component"
+        required: false
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: nix develop ${{github.workspace}} --command bash -euo pipefail {0}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      releases: ${{steps.plan.outputs.releases}}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          token: ${{secrets.PUBLISH_FORGEJO_TOKEN}}
+      - name: install nix
+        uses: https://github.com/cachix/install-nix-action@v32
+      - name: plan
+        id: plan
+        env:
+          ALL: ${{inputs.all}}
+          COMPONENTS: ${{inputs.components}}
+        run: |
+          args=()
+          if [ "${ALL}" = "true" ]; then args+=(-all); fi
+          args+=(-components "${COMPONENTS}")
+          releases=$(go run ./scripts plan "${args[@]}")
+          # TODO: enable once publishing is sorted out
+          # go run ./scripts tag <<< "${releases}"
+          echo "releases=${releases}" >> "${GITHUB_OUTPUT}"
+
+# TODO: enable once publishing (registry, release API) is sorted out
+#   release:
+#     needs: plan
+#     if: needs.plan.outputs.releases != '[]'
+#     strategy:
+#       fail-fast: false
+#       matrix:
+#         release: ${{fromJson(needs.plan.outputs.releases)}}
+#     concurrency:
+#       group: release-${{matrix.release.component}}
+#     runs-on: ubuntu-latest
+#     name: ${{matrix.release.component}} ${{matrix.release.version}}
+#     steps:
+#       - name: checkout
+#         uses: actions/checkout@v7
+#         with:
+#           fetch-depth: 0
+#           fetch-tags: true
+#       - name: install nix
+#         uses: https://github.com/cachix/install-nix-action@v32
+#       - name: setup qemu
+#         uses: https://github.com/docker/setup-qemu-action@v4
+#       - name: setup buildx
+#         uses: https://github.com/docker/setup-buildx-action@v4
+#       - name: login to registry
+#         uses: https://github.com/docker/login-action@v4
+#         with:
+#           registry: git.fiola.dev
+#           username: ${{github.actor}}
+#           password: ${{secrets.PUBLISH_FORGEJO_TOKEN}}
+#       - name: build
+#         run: go run ./scripts build ${{matrix.release.component}} ${{matrix.release.version}}
+#       - name: publish
+#         run: go run ./scripts publish ${{matrix.release.component}} ${{matrix.release.version}}
+#       - name: release
+#         run: go run ./scripts release ${{matrix.release.component}} ${{matrix.release.version}}
+#         env:
+#           FORGEJO_TOKEN: ${{secrets.PUBLISH_FORGEJO_TOKEN}}
