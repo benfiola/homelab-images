@@ -14,13 +14,12 @@ on:
         type: boolean
         default: false
 
-defaults:
-  run:
-    shell: nix develop ${{github.workspace}} --command bash -euo pipefail {0}
-
 jobs:
   plan:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: nix develop ${{github.workspace}} --command bash -euo pipefail {0}
     outputs:
       releases: ${{steps.plan.outputs.releases}}
     steps:
@@ -61,6 +60,9 @@ jobs:
 #     concurrency:
 #       group: release-${{matrix.release.component}}
 #     runs-on: ubuntu-latest
+#     defaults:
+#       run:
+#         shell: nix develop ${{github.workspace}} --command bash -euo pipefail {0}
 #     name: ${{matrix.release.component}} ${{matrix.release.version}}
 #     steps:
 #       - name: checkout
