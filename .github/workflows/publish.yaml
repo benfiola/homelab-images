@@ -33,13 +33,17 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
       - uses: cachix/install-nix-action@v32
+      - name: install project
+        run: just install
+      - name: check
+        run: just check
       - id: plan
         run: |
           args=()
           if [ "${{ inputs.all }}" = "true" ]; then args+=(-all); fi
           args+=(-components "${{ inputs.components }}")
-          releases=$(go run ./scripts plan "${args[@]}")
-          go run ./scripts tag <<< "$releases"
+          releases=$(just plan "${args[@]}")
+          just tag <<< "$releases"
           echo "releases=$releases" >> "$GITHUB_OUTPUT"
 
   release:
@@ -66,11 +70,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: install project
+        run: just install
       - name: build
-        run: go run ./scripts build ${{ matrix.release.component }} ${{ matrix.release.version }}
+        run: just build ${{ matrix.release.component }} ${{ matrix.release.version }}
       - name: publish
-        run: go run ./scripts publish ${{ matrix.release.component }} ${{ matrix.release.version }}
+        run: just publish ${{ matrix.release.component }} ${{ matrix.release.version }}
       - name: release
-        run: go run ./scripts release ${{ matrix.release.component }} ${{ matrix.release.version }}
+        run: just release ${{ matrix.release.component }} ${{ matrix.release.version }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

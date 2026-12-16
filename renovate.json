@@ -41,9 +41,31 @@
       "depTypeTemplate": "pinned",
       "datasourceTemplate": "git-refs",
       "packageNameTemplate": "https://github.com/benfiola/homelab-images"
+    },
+    {
+      "customType": "regex",
+      "description": "Pins: a tool in pins.json whose url is a github release asset. Hashes are refreshed with 'just pins refresh'.",
+      "managerFilePatterns": ["/^pins\\.json$/"],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>[^\"]+)\",\\s*\"url\": \"https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/"
+      ],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ],
   "packageRules": [
+    {
+      "description": "GROUPING: controller-gen must match the kubernetes libraries it generates code for.",
+      "matchDepNames": ["kubernetes-sigs/controller-tools"],
+      "groupName": "kubernetes libraries"
+    },
+    {
+      "description": "PR NOTE: pins.json carries hashes that renovate can't compute.",
+      "matchFileNames": ["pins.json"],
+      "prBodyNotes": [
+        "⚠️ Run `just pins refresh` on this branch to update the hashes in `pins.json`, then commit the result."
+      ]
+    },
     {
       "description": "GROUPING: all workflow action updates arrive as one PR.",
       "matchManagers": ["github-actions"],

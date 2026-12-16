@@ -22,6 +22,8 @@ const usage = `usage: go run ./scripts <command>
 
 commands:
   plan [-all] [-components a,b]  print the components to release and their versions as json
+  pins set <tool> <version>      pin a cli tool to a version (see pins.json) and refresh its hashes
+  pins refresh|check             recompute (or verify) the hashes in pins.json
   tag                            claim the releases from plan (json on stdin) by pushing their git tags
   build <component> <version>    generate code, compile binaries and package the helm chart
   publish <component> <version>  push the container image and helm chart
@@ -51,6 +53,8 @@ func run(args []string) error {
 	switch command {
 	case "plan":
 		return plan(args)
+	case "pins":
+		return pins(args)
 	case "tag":
 		return tag()
 	}

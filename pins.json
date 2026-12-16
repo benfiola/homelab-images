@@ -1,0 +1,12 @@
+{
+  "controller-gen": {
+    "version": "0.23.0",
+    "url": "https://github.com/kubernetes-sigs/controller-tools/releases/download/v${version}/controller-gen-${os}-${arch}",
+    "hashes": {
+      "darwin-amd64": "sha256-9+N3q1HKp+tq+6kJXyaNIvfJ/8nrQ4lpg5xxhuwqF+E=",
+      "darwin-arm64": "sha256-Ssk70lTAetq/b2+IUk2mkPB7YAQwWgD/N1cepiJO6UQ=",
+      "linux-amd64": "sha256-hJ/AbzMcGOpNz/0/nH4NjUpRATtXu+YLxyb8El+XhKM=",
+      "linux-arm64": "sha256-lhAYSivEt/b2gODVWPeXaEj3Rbo+6z/rI0D74V6WzgI="
+    }
+  }
+}
