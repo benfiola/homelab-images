@@ -11,9 +11,7 @@ import (
 )
 
 const (
-	repoURL    = "https://github.com/benfiola/homelab-images"
 	modulePath = "github.com/benfiola/homelab-images"
-	imageBase  = "ghcr.io/benfiola/homelab-images"
 	// defaultPlatforms can be overridden per component (see componentPlatforms)
 	defaultPlatforms = "linux/amd64"
 )
@@ -27,7 +25,7 @@ commands:
   tag                            claim the releases from plan (json on stdin) by pushing their git tags
   build <component> <version>    generate code, compile binaries and package the helm chart
   publish <component> <version>  push the container image and helm chart
-  release <component> <version>  create the github release for the tag`
+  release <component> <version>  create the release for the tag`
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {

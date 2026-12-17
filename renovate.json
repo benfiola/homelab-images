@@ -10,6 +10,8 @@
   "prBodyNotes": [
     "{{#if releaseTimestamp}}{{else}}⚠️ No release timestamp is available for this dependency, so `minimumReleaseAge` was **not enforced**. Review the upstream release before merging.{{/if}}"
   ],
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
   "customManagers": [
     {
       "customType": "regex",

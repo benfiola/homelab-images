@@ -34,6 +34,7 @@
               kubernetes-helm
               nixfmt
               prettier
+              tea
               renovate
             ];
           };
