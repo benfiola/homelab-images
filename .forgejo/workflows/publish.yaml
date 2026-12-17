@@ -36,6 +36,8 @@ jobs:
           token: ${{secrets.PUBLISH_FORGEJO_TOKEN}}
       - name: install nix
         uses: https://github.com/cachix/install-nix-action@v32
+      - name: setup go cache
+        uses: ./.forgejo/actions/go-cache
       - name: install project
         run: just install
       - name: check
@@ -91,6 +93,8 @@ jobs:
           registry: git.fiola.dev
           username: ${{github.actor}}
           password: ${{secrets.PUBLISH_FORGEJO_TOKEN}}
+      - name: setup go cache
+        uses: ./.forgejo/actions/go-cache
       - name: install project
         run: just install
       - name: build

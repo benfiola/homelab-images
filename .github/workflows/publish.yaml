@@ -38,6 +38,8 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
       - uses: cachix/install-nix-action@v32
+      - name: setup go cache
+        uses: ./.forgejo/actions/go-cache
       - name: install project
         run: just install
       - name: check
@@ -80,6 +82,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: setup go cache
+        uses: ./.forgejo/actions/go-cache
       - name: install project
         run: just install
       - name: build
