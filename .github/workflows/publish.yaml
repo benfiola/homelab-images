@@ -60,6 +60,8 @@ jobs:
       fail-fast: false
       matrix:
         release: ${{ fromJson(needs.plan.outputs.releases) }}
+    environment:
+      name: publish
     concurrency:
       group: release-${{ matrix.release.component }}
     runs-on: ubuntu-latest
