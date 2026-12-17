@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// release creates the component's github release for its tag (see tag).
+// release creates the component's release for its tag (see tag).
 func release(component, version string) error {
 	v, _ := parseSemver(version)
 	tag := component + "/" + version
@@ -50,9 +50,5 @@ func release(component, version string) error {
 	if err != nil {
 		return err
 	}
-	args := []string{"release", "create", tag, "--target", sha, "--title", component + " " + version, "--notes", notes.String()}
-	if v.prerelease != "" {
-		args = append(args, "--prerelease")
-	}
-	return stream(nil, "gh", args...)
+	return createRelease(tag, sha, component+" "+version, notes.String(), v.prerelease != "")
 }
