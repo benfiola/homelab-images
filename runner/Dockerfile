@@ -1,6 +1,6 @@
 FROM docker:29.10.2-cli AS docker
 
-FROM node:24-trixie@sha256:a9ccfa0a937cdfbe4d6ffe4ed62802b88bdb2fcaf3d4ab7ac300e6d3f006c70d
+FROM node:26-trixie@sha256:f7efbd697621b9f37c18767f5e02f116b2301818fb967b56ee7c049fa5d64be4
 
 RUN <<EOT
 apt-get update
