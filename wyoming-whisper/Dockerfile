@@ -1,4 +1,4 @@
-ARG WYOMING_WHISPER_VERSION=3.12.0@sha256:02221f39679d361139c410a092641e0eade7e1f8692925825ffda2053b5453f3
+ARG WYOMING_WHISPER_VERSION=3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
 FROM docker.io/rhasspy/wyoming-whisper:${WYOMING_WHISPER_VERSION}
 
 # ctranslate2 wheels are built against cuda 12 (libcublas.so.12) and no cuda 13 wheel is published.
