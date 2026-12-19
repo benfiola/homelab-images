@@ -7,22 +7,24 @@ import (
 	"strings"
 )
 
-// The forge (github or forgejo) is detected from the actions environment, which both set.
-// With nothing set, everything defaults to this repo on github.
+// Configuration comes from the environment and every variable is required.
+// GITHUB_SERVER_URL and GITHUB_REPOSITORY are set by both github and forgejo actions; the forge is detected from the server.
+// IMAGE_REGISTRY and IMAGE_PATH set where images and charts are pushed (<registry>/<path>/<component>).
 var (
-	serverURL  = strings.TrimSuffix(envOr("GITHUB_SERVER_URL", "https://github.com"), "/")
-	repository = envOr("GITHUB_REPOSITORY", "benfiola/homelab-images")
+	serverURL  = strings.TrimSuffix(requireEnv("GITHUB_SERVER_URL"), "/")
+	repository = requireEnv("GITHUB_REPOSITORY")
 	repoURL    = serverURL + "/" + repository
 	isGitHub   = serverHost() == "github.com"
-	// imageBase is the registry path images and charts are pushed to. Override with IMAGE_BASE.
-	imageBase = envOr("IMAGE_BASE", defaultImageBase())
+	imageBase  = strings.ToLower(requireEnv("IMAGE_REGISTRY") + "/" + strings.Trim(requireEnv("IMAGE_PATH"), "/"))
 )
 
-func envOr(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
+func requireEnv(key string) string {
+	v := os.Getenv(key)
+	if v == "" {
+		fmt.Fprintf(os.Stderr, "error: %s is not set\n", key)
+		os.Exit(1)
 	}
-	return fallback
+	return v
 }
 
 func serverHost() string {
@@ -31,15 +33,6 @@ func serverHost() string {
 		return ""
 	}
 	return u.Host
-}
-
-// defaultImageBase is ghcr.io/<repo> on github, <host>/<repo> (forgejo's package registry) elsewhere.
-func defaultImageBase() string {
-	host := "ghcr.io"
-	if !isGitHub {
-		host = serverHost()
-	}
-	return strings.ToLower(host + "/" + repository)
 }
 
 // createRelease creates a release for an existing tag via 'gh' (github) or 'tea' (forgejo, using FORGEJO_TOKEN).

@@ -56,7 +56,7 @@ Components build for `linux/amd64` by default. Add `# platforms: linux/amd64,lin
 
 ## CI
 
-`.github/workflows/publish.yaml` is the live pipeline (ghcr.io and GitHub releases). `.forgejo/workflows/` is the in-progress Forgejo port: `publish` only runs checks and the plan until tagging and releasing are enabled, and `renovate` runs hourly.
+`.github/workflows/publish.yaml` is the live pipeline (ghcr.io and GitHub releases). `.forgejo/workflows/` is the in-progress Forgejo port (images go to `registry.fiola.dev/homelab/<component>`, authenticated by the `FORGEJO_REGISTRY_TOKEN` secret; the release scripts require `IMAGE_REGISTRY` and `IMAGE_PATH` (plus `GITHUB_SERVER_URL` and `GITHUB_REPOSITORY`, which actions set) and fail if they're missing): `publish` only runs checks and the plan until tagging and releasing are enabled, and `renovate` runs hourly.
 
 ## Dependency updates
 
