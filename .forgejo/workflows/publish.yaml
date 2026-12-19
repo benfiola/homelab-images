@@ -18,6 +18,7 @@ on:
 
 env:
   DOCKERHUB_USERNAME: benfiola
+  REGISTRY_USERNAME: homelab-images
   IMAGE_REGISTRY: registry.fiola.dev
   IMAGE_PATH: homelab
 
@@ -95,7 +96,7 @@ jobs:
         uses: docker/login-action@v4
         with:
           registry: ${{env.IMAGE_REGISTRY}}
-          username: ${{github.actor}}
+          username: ${{env.REGISTRY_USERNAME}}
           password: ${{secrets.PUBLISH_REGISTRY_TOKEN}}
       - name: setup go cache
         uses: ./.forgejo/actions/go-cache
